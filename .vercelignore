@@ -1,0 +1,8 @@
+# Vercel CLI는 .gitignore를 따르지 않으므로 키와 로컬 상태를 명시적으로 제외합니다.
+# (.env.local이 올라가면 키와 NEXT_PUBLIC_TRADING=1이 빌드에 들어가 주문 가능한 버전이 배포됩니다)
+.env*
+.cache
+.test-build
+.next
+node_modules
+*.tsbuildinfo

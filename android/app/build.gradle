@@ -10,8 +10,8 @@ android {
         applicationId "app.quant.view"
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         // 웹뷰로 띄울 주소
         buildConfigField "String", "HOME_URL", '"https://quant-rose.vercel.app/"'
     }

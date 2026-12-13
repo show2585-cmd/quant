@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { TOOLS, type Tool } from "@/lib/drawings";
 import { INDICATORS, defaultParams, type ActiveIndicator } from "@/lib/indicators";
-import { Activity, Brush, ChevronsUpDown, Eye, EyeOff, InfinityIcon, Magnet, Minus, MousePointer2, MoveUpRight, Slash, Square, Trash2, Type, X } from "lucide-react";
+import { ALERT_FRAMES, notifySupported, requestNotifyPermission, type LineAlertConfig } from "@/lib/useLineAlerts";
+import { Activity, Bell, BellRing, Brush, ChevronsUpDown, Eye, EyeOff, InfinityIcon, Magnet, Minus, MousePointer2, MoveUpRight, Slash, Square, Trash2, Type, X } from "lucide-react";
 
 const I = 16;
 // 피보나치·XABCD·BOS는 맞는 아이콘이 없어 글자로 둡니다(차트 도구에서 흔히 쓰는 표기).
@@ -126,6 +127,43 @@ export function IndicatorMenu(props: {
               <input type="checkbox" checked={props.showCal} onChange={(e) => props.setShowCal(e.target.checked)} />
               경제 일정 <span className="muted small">헤더 경제 일정 필터에 맞는 일정을 세로선으로 표시</span>
             </label>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** BTC AI 작도 선 터치 알림 설정(종 버튼) */
+export function AlertMenu({ cfg, setCfg }: { cfg: LineAlertConfig; setCfg: (fn: (c: LineAlertConfig) => LineAlertConfig) => void }) {
+  const [open, setOpen] = useState(false);
+  const toggle = () => {
+    if (!cfg.on) requestNotifyPermission(); // 버튼을 누른 순간에만 권한을 물을 수 있음
+    setCfg((c) => ({ ...c, on: !c.on }));
+  };
+  return (
+    <div className="pop-wrap">
+      <button className={cfg.on ? "on" : ""} title="BTC AI 작도 선 터치 알림" onClick={() => setOpen((v) => !v)}>
+        {cfg.on ? <BellRing size={14} /> : <Bell size={14} />}
+      </button>
+      {open && (
+        <>
+          <div className="pop-back" onClick={() => setOpen(false)} />
+          <div className="popover right alert-menu">
+            <b>선 터치 알림</b>
+            <div className="muted small">BTC 차트에 AI 작도가 그리는 추세선·채널·지지·저항선에 가격이 닿으면 알립니다. 같은 선은 30분에 한 번.</div>
+            <label className="check">
+              <input type="checkbox" checked={cfg.on} onChange={toggle} /> 알림 켜기
+            </label>
+            <div className="row">
+              <span className="muted small">기준 분봉</span>
+              <div className="seg small-seg">
+                {ALERT_FRAMES.map((f) => (
+                  <button key={f} className={cfg.frame === f ? "on" : ""} onClick={() => setCfg((c) => ({ ...c, frame: f }))}>{f}</button>
+                ))}
+              </div>
+            </div>
+            <div className="muted tiny">앱(또는 이 페이지)이 켜져 있는 동안만 동작합니다.{!notifySupported() && " 이 브라우저는 알림을 지원하지 않아 화면 안내로만 표시합니다."}</div>
           </div>
         </>
       )}

@@ -5,7 +5,8 @@ import OrderPanel, { DEFAULT_DRAFT, effectivePrice, type Draft } from "@/compone
 import AccountPanel from "@/components/AccountPanel";
 import WhalePanel from "@/components/WhalePanel";
 import MarketHeader from "@/components/MarketHeader";
-import { DrawingToolbar, IndicatorMenu } from "@/components/ChartTools";
+import { AlertMenu, DrawingToolbar, IndicatorMenu } from "@/components/ChartTools";
+import { useLineAlerts, type LineAlertConfig } from "@/lib/useLineAlerts";
 import { QuickOrder } from "@/components/QuickOrder";
 import { ConfirmProvider, useConfirm } from "@/components/Confirm";
 import { okx, type Instrument } from "@/lib/api";
@@ -59,6 +60,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
   const [showLiq, setShowLiq] = useLocal("showLiq", false);
   const [showCal, setShowCal] = useLocal("showCal", true);
   const [aiDraw, setAiDraw] = useLocal("aiDraw", false);
+  const [lineAlert, setLineAlert] = useLocal<LineAlertConfig>("lineAlert", { on: false, frame: "1H" });
   const [calFilter, setCalFilter] = useLocal<CalFilter>("calFilter", DEFAULT_CAL_FILTER);
   const mobile = useMobile();
   // 모바일에선 바텀시트가 차트를 가리므로 처음엔 닫아 둡니다.
@@ -154,6 +156,8 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
       if (history.state?.overlay) history.back(); // 버튼으로 닫았으면 넣어 둔 기록을 치움
     };
   }, [overlay, setSide]);
+
+  useLineAlerts(lineAlert, (text) => setNotice({ ok: true, text }));
 
   const fail = (e: unknown) => setNotice({ ok: false, text: (e as Error).message });
 
@@ -336,6 +340,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
           <button className={`ai-toggle ${aiDraw ? "on" : ""}`} title="AI 작도: 빗각(추세선)·평행 채널·수평 지지/저항 자동 표시" onClick={() => setAiDraw(!aiDraw)}>
             <Sparkles size={13} /> AI
           </button>
+          <AlertMenu cfg={lineAlert} setCfg={setLineAlert} />
           {TRADING && <span className="muted small desk-only">Shift+클릭: 빠른 주문</span>}
         </div>
         <div className="chart-body">

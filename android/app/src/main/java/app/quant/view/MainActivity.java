@@ -35,6 +35,10 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true); // 드로잉·설정(localStorage)
         s.setTextZoom(100); // 시스템 글꼴 크기로 레이아웃이 깨지지 않게
 
+        // 웹에서 window.QuantAndroid.notify(...)로 안드로이드 알림을 띄움(선 터치 알림).
+        // 다른 사이트는 외부 브라우저로 열리므로 이 함수는 우리 페이지에서만 보입니다.
+        web.addJavascriptInterface(new NotifyBridge(this), "QuantAndroid");
+
         // 같은 사이트는 앱 안에서, 다른 사이트 링크는 외부 브라우저로
         web.setWebViewClient(new WebViewClient() {
             @Override

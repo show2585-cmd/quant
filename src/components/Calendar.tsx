@@ -1,6 +1,7 @@
 "use client";
 import type { EconEvent } from "@/lib/useMarket";
 import { COUNTRY_KO, tipKo, titleKo } from "@/lib/econ-ko";
+import { Loading } from "@/components/Loading";
 
 export type CalFilter = { impacts: EconEvent["impact"][]; currency: string };
 export const DEFAULT_CAL_FILTER: CalFilter = { impacts: ["High"], currency: "USD" };
@@ -20,7 +21,7 @@ const day = (ts: number) => new Date(ts).toLocaleDateString("ko-KR", { month: "l
 const hm = (ts: number) => new Date(ts).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
 /** 헤더용: 다음 일정까지 남은 시간. 누르면 일정 패널을 엽니다. */
-export function NextEventChip({ events, filter, now, onOpen }: { events: EconEvent[]; filter: CalFilter; now: number; onOpen: () => void }) {
+export function NextEventChip({ events, loading, filter, now, onOpen }: { events: EconEvent[]; loading: boolean; filter: CalFilter; now: number; onOpen: () => void }) {
   const next = filterEvents(events, filter).find((e) => e.ts > now);
   return (
     <button className="h-stat h-btn" onClick={onOpen} title="경제 일정 열기">
@@ -31,19 +32,21 @@ export function NextEventChip({ events, filter, now, onOpen }: { events: EconEve
             <span className={`dot ${next.impact}`} /> {flag(next.country)} {titleKo(next.title)} <span className="accent">· {soon(next.ts - now)}</span>
           </>
         ) : (
-          <span className="muted">이번 주 남은 일정 없음</span>
+          <span className="muted">{loading ? "불러오는 중…" : "이번 주 남은 일정 없음"}</span>
         )}
       </span>
     </button>
   );
 }
 
-export function CalendarPanel(props: { events: EconEvent[]; error: string | null; filter: CalFilter; setFilter: (fn: (f: CalFilter) => CalFilter) => void; now: number }) {
+export function CalendarPanel(props: { events: EconEvent[]; loading: boolean; error: string | null; filter: CalFilter; setFilter: (fn: (f: CalFilter) => CalFilter) => void; now: number }) {
   const { filter, now } = props;
   const list = filterEvents(props.events, filter);
   const next = list.find((e) => e.ts > now);
   const toggleImpact = (i: EconEvent["impact"]) =>
     props.setFilter((f) => ({ ...f, impacts: f.impacts.includes(i) ? f.impacts.filter((x) => x !== i) : [...f.impacts, i] }));
+
+  if (props.loading) return <div className="side-body"><Loading text="경제 일정 불러오는 중" /></div>;
 
   return (
     <div className="side-body">

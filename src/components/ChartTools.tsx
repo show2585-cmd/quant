@@ -2,9 +2,13 @@
 import { useEffect, useState } from "react";
 import { TOOLS, type Tool } from "@/lib/drawings";
 import { INDICATORS, defaultParams, type ActiveIndicator } from "@/lib/indicators";
+import { Activity, Brush, ChevronsUpDown, Eye, EyeOff, InfinityIcon, Magnet, Minus, MousePointer2, MoveUpRight, Slash, Square, Trash2, Type, X } from "lucide-react";
 
-const ICON: Record<Tool, string> = {
-  select: "↖", trend: "╱", hline: "―", fib: "F", xabcd: "XA", bos: "BOS", brush: "✎", text: "T", rect: "▭", position: "⇅", arrow: "➚",
+const I = 16;
+// 피보나치·XABCD·BOS는 맞는 아이콘이 없어 글자로 둡니다(차트 도구에서 흔히 쓰는 표기).
+const ICON: Record<Tool, React.ReactNode> = {
+  select: <MousePointer2 size={I} />, trend: <Slash size={I} />, hline: <Minus size={I} />, fib: "F", xabcd: "XA", bos: "BOS",
+  brush: <Brush size={I} />, text: <Type size={I} />, rect: <Square size={I} />, position: <ChevronsUpDown size={I} />, arrow: <MoveUpRight size={I} />,
 };
 
 export function DrawingToolbar(props: {
@@ -46,10 +50,10 @@ export function DrawingToolbar(props: {
         </button>
       ))}
       <hr />
-      <button className={props.magnet ? "on" : ""} title={`자석: ${props.magnet ? "켜짐" : "꺼짐"} — 점이 캔들 시가·고가·저가·종가에 붙습니다 · M`} onClick={() => setMagnet(!magnet)}>⊙</button>
-      <button className={props.continuous ? "on" : ""} title={`연속 그리기: ${props.continuous ? "켜짐" : "꺼짐"}`} onClick={() => props.setContinuous(!props.continuous)}>∞</button>
-      <button className={props.hidden ? "on" : ""} title="드로잉 모두 숨기기" onClick={() => props.setHidden(!props.hidden)}>◌</button>
-      <button title={`드로잉 전체 삭제 (${props.count}개)`} onClick={props.onClear} disabled={!props.count}>🗑</button>
+      <button className={props.magnet ? "on" : ""} title={`자석: ${props.magnet ? "켜짐" : "꺼짐"} — 점이 캔들 시가·고가·저가·종가에 붙습니다 · M`} onClick={() => setMagnet(!magnet)}><Magnet size={I} /></button>
+      <button className={props.continuous ? "on" : ""} title={`연속 그리기: ${props.continuous ? "켜짐" : "꺼짐"}`} onClick={() => props.setContinuous(!props.continuous)}><InfinityIcon size={I} /></button>
+      <button className={props.hidden ? "on" : ""} title="드로잉 모두 숨기기" onClick={() => props.setHidden(!props.hidden)}>{props.hidden ? <EyeOff size={I} /> : <Eye size={I} />}</button>
+      <button title={`드로잉 전체 삭제 (${props.count}개)`} onClick={props.onClear} disabled={!props.count}><Trash2 size={I} /></button>
     </div>
   );
 }
@@ -74,11 +78,16 @@ export function IndicatorMenu(props: {
 
   return (
     <div className="pop-wrap">
-      <button className={open ? "on" : ""} onClick={() => setOpen((v) => !v)}>보조지표 {props.active.length ? `(${props.active.length})` : ""}</button>
+      <button className={`ind-btn ${open ? "on" : ""}`} onClick={() => setOpen((v) => !v)}><Activity size={13} /> 보조지표 {props.active.length ? `(${props.active.length})` : ""}</button>
       {open && (
         <>
           <div className="pop-back" onClick={() => setOpen(false)} />
           <div className="popover ind-menu">
+            {/* 모바일에선 화면 아래에서 올라오는 시트로 보여서 제목·닫기 버튼을 둡니다 */}
+            <div className="ind-head m-only">
+              <b>보조지표</b>
+              <button className="ghost" onClick={() => setOpen(false)}><X size={18} /></button>
+            </div>
             {INDICATORS.map((def) => {
               const on = props.active.find((x) => x.id === def.id);
               return (

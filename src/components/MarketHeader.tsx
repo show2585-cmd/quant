@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useFunding, type EconEvent } from "@/lib/useMarket";
 import { NextEventChip, type CalFilter } from "@/components/Calendar";
+import { Loading } from "@/components/Loading";
 
 type Ticker = { last: string; open24h: string; high24h: string; low24h: string; volCcy24h: string };
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -10,6 +11,7 @@ export default function MarketHeader(props: {
   instId: string;
   ticker: Ticker | null;
   events: EconEvent[];
+  calLoading: boolean;
   calFilter: CalFilter;
   onOpenCalendar: () => void;
 }) {
@@ -39,7 +41,7 @@ export default function MarketHeader(props: {
           <span className={`pill ${change >= 0 ? "pill-up" : "pill-down"}`}>{`${change >= 0 ? "+" : ""}${change.toFixed(2)}%`}</span>
         </div>
       ) : (
-        <div className="h-price muted">…</div>
+        <div className="h-price"><Loading text="" /></div>
       )}
       <div className="h-sep h-break" />
       {ticker && (
@@ -51,7 +53,7 @@ export default function MarketHeader(props: {
       )}
       {funding && stat(`펀딩 · ${countdown}`, `${(funding.rate * 100).toFixed(4)}%`, funding.rate >= 0 ? "up" : "down")}
       <div className="h-sep" />
-      <NextEventChip events={props.events} filter={props.calFilter} now={now} onOpen={props.onOpenCalendar} />
+      <NextEventChip events={props.events} loading={props.calLoading} filter={props.calFilter} now={now} onOpen={props.onOpenCalendar} />
     </>
   );
 }

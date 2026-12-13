@@ -4,6 +4,7 @@ import { okx, placeBatch, floorTo, roundTo, type Instrument } from "@/lib/api";
 import { closeOrder, coinToContracts, contractsToCoin, gridOrders, openOrder, tpslPrices, type Dist, type Level, type MgnMode, type PosMode, type Side } from "@/lib/orders";
 import { sideOf, type Balance, type Position } from "@/lib/useAccount";
 import { useConfirm } from "@/components/Confirm";
+import { RefreshCw, Settings } from "lucide-react";
 
 export type Draft = {
   tab: "open" | "close";
@@ -231,7 +232,7 @@ export default function OrderPanel(props: Props) {
           <span className="unit">x</span>
           <button onClick={applyLever} disabled={busy || !lever}>적용</button>
           <div className="pop-wrap">
-            <button title="주문 패널 설정" onClick={() => setShowSettings((v) => !v)}>⚙</button>
+            <button title="주문 패널 설정" onClick={() => setShowSettings((v) => !v)}><Settings size={14} /></button>
             {showSettings && (
               <div className="popover right">
                 <label className="check">
@@ -270,7 +271,7 @@ export default function OrderPanel(props: Props) {
               title={draft.follow ? "현재가 자동 따라가기 켜짐 — 누르면 지금 가격으로 고정" : "현재가 자동 따라가기"}
               onClick={() => set({ follow: !draft.follow, price: px })}
             >
-              ↻
+              <RefreshCw size={13} />
             </button>
           </div>
         </>

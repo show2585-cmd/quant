@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/Confirm";
+import { Loading } from "@/components/Loading";
+import { Check, TriangleAlert } from "lucide-react";
 import type { BacktestResult, BotConfig, BotState, Direction, SignalKind } from "@/lib/bot-logic";
 
 type Status = BotState & { demo: boolean };
@@ -56,7 +58,7 @@ export function BotPanel({ instId }: { instId: string }) {
     };
   }, [refresh]);
 
-  if (!st || !cfg) return <div className="side-body muted small">{err || "불러오는 중…"}</div>;
+  if (!st || !cfg) return <div className="side-body">{err ? <div className="down small">{err}</div> : <Loading />}</div>;
   const running = st.enabled;
   const set = <K extends keyof BotConfig>(k: K, v: BotConfig[K]) => setCfg({ ...cfg, [k]: v });
   const num = (k: keyof BotConfig, step = "any") => (
@@ -125,7 +127,7 @@ export function BotPanel({ instId }: { instId: string }) {
           <span>
             <span className={`bot-dot ${running ? "on" : ""}`} /> <b className={ph.cls}>{ph.text}</b>
           </span>
-          <span className={`tiny ${st.demo ? "muted" : "down"}`}>{st.demo ? "데모 계좌" : "⚠ 실계좌"}</span>
+          <span className={`tiny ${st.demo ? "muted" : "down"}`}>{st.demo ? "데모 계좌" : <><TriangleAlert size={12} /> 실계좌</>}</span>
         </div>
         <button className={running ? "sell" : "buy"} disabled={busy} onClick={toggle}>
           {running ? "자동매매 정지" : "자동매매 시작"}
@@ -148,7 +150,7 @@ export function BotPanel({ instId }: { instId: string }) {
                   {sig.checks.map((ch) => (
                     <div key={ch.label} className="kv small">
                       <span className="muted">{ch.label}</span>
-                      <span><b className={ch.long ? "up" : "dim"}>{ch.long ? "✓" : "·"}</b> <b className={ch.short ? "down" : "dim"}>{ch.short ? "✓" : "·"}</b></span>
+                      <span><b className={ch.long ? "up" : "dim"}>{ch.long ? <Check size={12} /> : "·"}</b> <b className={ch.short ? "down" : "dim"}>{ch.short ? <Check size={12} /> : "·"}</b></span>
                     </div>
                   ))}
                 </div>

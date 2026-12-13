@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { okx } from "@/lib/api";
+import { Loading } from "@/components/Loading";
 
 type Tick = { last: number; change: number; turnover: number };
 const base = (id: string) => id.split("-")[0];
@@ -140,7 +141,7 @@ export function SymbolSearch(props: { ids: string[]; current: string; recent: st
               </div>
             );
           })}
-          {results.length === 0 && <div className="muted center pad">“{q}” 종목이 없습니다</div>}
+          {!ids.length ? <Loading text="종목 목록 불러오는 중" className="center" /> : results.length === 0 && <div className="muted center pad">“{q}” 종목이 없습니다</div>}
         </div>
         <div className="ss-foot muted tiny">↑↓ 이동 · Enter 선택 · Esc 닫기 · 어디서나 <kbd>/</kbd> 또는 <kbd>⌘K</kbd></div>
       </div>

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { fetchRatios, TOP_TRADER_SERIES, useMarketStats } from "@/lib/useMarket";
 import { okx } from "@/lib/api";
+import { Loading } from "@/components/Loading";
 
 const short = (id: string) => id.replace("-USDT-SWAP", "");
 const longPct = (r: number) => (r / (1 + r)) * 100;
@@ -74,7 +75,8 @@ export function TopTraderPanel({ instId, onSelect }: { instId: string; onSelect:
   return (
     <div className="side-body">
       <div className="muted small">{short(instId)} · OKX 롱/숏 비율 (1 = 균형, 막대 = 롱 비중)</div>
-      {TOP_TRADER_SERIES.map((s) => {
+      {!hist && <Loading text="롱/숏 비율 불러오는 중" />}
+      {hist && TOP_TRADER_SERIES.map((s) => {
         const vals = hist?.[s.key] ?? [];
         const v = vals.at(-1) ?? NaN;
         return (
@@ -104,7 +106,7 @@ export function TopTraderPanel({ instId, onSelect }: { instId: string; onSelect:
             <span className={b.pos >= 1 ? "up" : "down"}>{Number.isFinite(b.pos) ? b.pos.toFixed(2) : "-"}</span>
           </div>
         ))}
-        {!board.length && <div className="muted small pad">불러오는 중…</div>}
+        {!board.length && <Loading text="주요 코인 불러오는 중 (몇 초 걸립니다)" />}
       </div>
       <div className="muted tiny">계정 = 롱 계정 수 / 숏 계정 수, 포지션 = 롱 포지션 규모 / 숏 포지션 규모 (상위 트레이더)</div>
     </div>
@@ -115,25 +117,25 @@ export function TopTraderPanel({ instId, onSelect }: { instId: string; onSelect:
 export function MarketPanel({ onSelect }: { onSelect: (id: string) => void }) {
   const { gainers, losers, negFunding } = useMarketStats();
   const pct = (v: number, d = 2) => `${v >= 0 ? "+" : ""}${v.toFixed(d)}%`;
-  const section = (title: string, items: { instId: string; text: string; cls: string }[]) => (
+  const section = (title: string, items: { instId: string; text: string; cls: string }[] | null, empty = "해당 종목 없음") => (
     <>
       <div className="section-title">{title}</div>
       <div className="board mono">
-        {items.map((it, i) => (
+        {items?.map((it, i) => (
           <div key={it.instId} className="board-row two" onClick={() => onSelect(it.instId)}>
             <span><span className="muted tiny">{i + 1}</span> {short(it.instId)}</span>
             <span className={it.cls}>{it.text}</span>
           </div>
         ))}
-        {!items.length && <div className="muted small pad">불러오는 중…</div>}
+        {!items ? <Loading /> : !items.length && <div className="muted small pad">{empty}</div>}
       </div>
     </>
   );
   return (
     <div className="side-body scroll">
-      {section("급등 (24h)", gainers.map((m) => ({ instId: m.instId, text: pct(m.change), cls: "up" })))}
-      {section("급락 (24h)", losers.map((m) => ({ instId: m.instId, text: pct(m.change), cls: "down" })))}
-      {section("음수 펀딩비", negFunding.map((f) => ({ instId: f.instId, text: pct(f.rate * 100, 4), cls: "down" })))}
+      {section("급등 (24h)", gainers && gainers.map((m) => ({ instId: m.instId, text: pct(m.change), cls: "up" })))}
+      {section("급락 (24h)", losers && losers.map((m) => ({ instId: m.instId, text: pct(m.change), cls: "down" })))}
+      {section("음수 펀딩비", negFunding && negFunding.map((f) => ({ instId: f.instId, text: pct(f.rate * 100, 4), cls: "down" })), "지금 음수 펀딩비 종목이 없습니다")}
       <div className="muted tiny">OKX USDT 무기한 · 30초(펀딩 60초)마다 갱신 · 누르면 종목 전환</div>
     </div>
   );

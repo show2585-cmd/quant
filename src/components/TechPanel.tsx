@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { okx } from "@/lib/api";
 import type { Bar } from "@/lib/indicators";
 import { label, technicalRating, type Group, type Rating } from "@/lib/ta";
+import { Loading } from "@/components/Loading";
 
 const colorOf = (score: number) => (score > 0.1 ? "var(--up)" : score < -0.1 ? "var(--down)" : "var(--dim)");
 
@@ -97,7 +98,7 @@ export function TechPanel({ instId, frame }: { instId: string; frame: string }) 
     <div className="side-body">
       {error && <div className="down small">{error}</div>}
       {!r ? (
-        <div className="muted small">계산 중…</div>
+        !error && <Loading text="캔들 받아서 계산 중" />
       ) : (
         <>
           <div className="card ta-summary">

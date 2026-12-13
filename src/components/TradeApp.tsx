@@ -18,6 +18,8 @@ import { TechPanel } from "@/components/TechPanel";
 import { BotPanel } from "@/components/BotPanel";
 import { SymbolSearch } from "@/components/SymbolSearch";
 import { titleKo } from "@/lib/econ-ko";
+import { Bot, CalendarDays, ChevronDown, ChevronsLeft, Fish, Gauge, Scale, Sparkles, TrendingUpDown, X, type LucideIcon } from "lucide-react";
+import { Loading } from "@/components/Loading";
 import { useLocal } from "@/lib/useLocal";
 import { TRADING } from "@/lib/mode";
 import { coinToContracts, contractsToCoin, gridOrders, openOrder, tpslPrices, type MgnMode, type Side } from "@/lib/orders";
@@ -280,11 +282,12 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
         <button className="symbol" title="종목 검색 ( / 또는 ⌘K )" onClick={() => setSearchOpen(true)}>
           <b>{instId.replace("-SWAP", "")}</b> <span className="muted">무기한</span>
           <kbd>/</kbd>
+          <ChevronDown className="m-only muted" size={14} />
         </button>
-        <MarketHeader instId={instId} ticker={ticker} events={cal.events} calFilter={calFilter} onOpenCalendar={() => setSide("calendar")} />
+        <MarketHeader instId={instId} ticker={ticker} events={cal.events} calLoading={cal.loading} calFilter={calFilter} onOpenCalendar={() => setSide("calendar")} />
         {notice && (
           <span className={`notice ${notice.ok ? "ok" : "err"}`} onClick={() => setNotice(null)}>
-            {notice.text} ✕
+            {notice.text} <X size={12} />
           </span>
         )}
       </header>
@@ -292,7 +295,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
       <nav className="rail">
         {SIDE_TABS.filter((t) => TRADING || t.id !== "bot").map((t) => (
           <button key={t.id} className={side === t.id ? "on" : ""} title={t.label} onClick={() => setSide(side === t.id ? null : t.id)}>
-            <span className="rail-icon">{t.icon}</span>
+            <t.icon className="rail-icon" size={18} strokeWidth={1.75} />
             <span className="rail-label">{t.short}</span>
           </button>
         ))}
@@ -303,10 +306,10 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
         <aside className="side panel">
           <div className="side-head">
             <span>{SIDE_TABS.find((t) => t.id === side)?.label}</span>
-            <button className="ghost" title="접기" onClick={() => setSide(null)}>{mobile ? "✕" : "«"}</button>
+            <button className="ghost" title="접기" onClick={() => setSide(null)}>{mobile ? <X size={18} /> : <ChevronsLeft size={16} />}</button>
           </div>
           {side === "whale" && <WhalePanel instId={instId} inst={inst} liqs={liqs} settings={settings} setSettings={setSettings} onSelect={selectInst} />}
-          {side === "calendar" && <CalendarPanel events={cal.events} error={cal.error} filter={calFilter} setFilter={setCalFilter} now={now} />}
+          {side === "calendar" && <CalendarPanel events={cal.events} loading={cal.loading} error={cal.error} filter={calFilter} setFilter={setCalFilter} now={now} />}
           {side === "top" && <TopTraderPanel instId={instId} onSelect={selectInst} />}
           {side === "market" && <MarketPanel onSelect={selectInst} />}
           {side === "tech" && <TechPanel instId={instId} frame={cells[active].bar} />}
@@ -331,7 +334,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
             showCal={showCal} setShowCal={setShowCal}
           />
           <button className={`ai-toggle ${aiDraw ? "on" : ""}`} title="AI 작도: 빗각(추세선)·평행 채널·수평 지지/저항 자동 표시" onClick={() => setAiDraw(!aiDraw)}>
-            ✦ AI
+            <Sparkles size={13} /> AI
           </button>
           {TRADING && <span className="muted small desk-only">Shift+클릭: 빠른 주문</span>}
         </div>
@@ -409,7 +412,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
           onDone={refresh}
         />
       ) : (
-        <div className="panel order muted">종목 정보 불러오는 중…</div>
+        <div className="panel order"><Loading text="종목 정보 불러오는 중" /></div>
       )}
 
       {TRADING && <AccountPanel positions={account.positions} orders={account.orders} balance={account.balance} error={account.error} onRefresh={refresh} onSelect={selectInst} />}
@@ -434,11 +437,11 @@ function useMobile() {
 }
 
 type SideTab = "whale" | "calendar" | "top" | "market" | "tech" | "bot";
-const SIDE_TABS: { id: SideTab; icon: string; short: string; label: string }[] = [
-  { id: "whale", icon: "◉", short: "고래", label: "고래 체결 · 청산" },
-  { id: "calendar", icon: "▦", short: "일정", label: "경제 일정" },
-  { id: "top", icon: "⚖", short: "탑", label: "탑 트레이더 롱/숏" },
-  { id: "market", icon: "↕", short: "마켓", label: "급등 · 급락 · 펀딩" },
-  { id: "tech", icon: "◔", short: "기술", label: "기술적 분석" },
-  { id: "bot", icon: "⚙", short: "자동", label: "자동매매" },
+const SIDE_TABS: { id: SideTab; icon: LucideIcon; short: string; label: string }[] = [
+  { id: "whale", icon: Fish, short: "고래", label: "고래 체결 · 청산" },
+  { id: "calendar", icon: CalendarDays, short: "일정", label: "경제 일정" },
+  { id: "top", icon: Scale, short: "탑", label: "탑 트레이더 롱/숏" },
+  { id: "market", icon: TrendingUpDown, short: "마켓", label: "급등 · 급락 · 펀딩" },
+  { id: "tech", icon: Gauge, short: "기술", label: "기술적 분석" },
+  { id: "bot", icon: Bot, short: "자동", label: "자동매매" },
 ];

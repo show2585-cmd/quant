@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { X } from "lucide-react";
+import { Loading } from "@/components/Loading";
 import {
   createChart,
   CandlestickSeries,
@@ -74,6 +76,8 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 export default function Chart(props: Props) {
   const { instId, bar, inst, lines, indicators, liq, drawings, tool, active, lastRef } = props;
   const rootRef = useRef<HTMLDivElement>(null);
+  const loadKey = `${props.instId}|${props.bar}`;
+  const [loaded, setLoaded] = useState<{ key: string; error?: string } | null>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -497,6 +501,7 @@ export default function Chart(props: Props) {
   // ── 캔들: REST 600개 + WebSocket, 왼쪽 끝으로 스크롤하면 과거 캔들 추가 ──
   useEffect(() => {
     let alive = true;
+    const key = `${instId}|${bar}`;
     const candles = candleRef.current!;
     const vol = volRef.current!;
     candles.setData([]);
@@ -545,7 +550,11 @@ export default function Chart(props: Props) {
       ready = true;
       queued.map(toBar).forEach(apply);
       recalcRef.current();
-    })().catch((e) => console.error("candles", e));
+      setLoaded({ key });
+    })().catch((e) => {
+      console.error("candles", e);
+      if (alive) setLoaded({ key, error: (e as Error).message });
+    });
 
     // /market/candles는 최근 구간만 주므로 더 과거는 history-candles로 받습니다.
     let loading = false;
@@ -673,6 +682,11 @@ export default function Chart(props: Props) {
     <div ref={rootRef} className="chart-root">
       <div ref={hostRef} className="chart-host" />
       <div ref={flashRef} className="chart-flash" />
+      {loaded?.key !== loadKey ? (
+        <div className="chart-loading"><Loading text="캔들 불러오는 중" /></div>
+      ) : loaded.error ? (
+        <div className="chart-loading down small">캔들을 불러오지 못했습니다: {loaded.error}</div>
+      ) : null}
       <canvas ref={canvasRef} className="chart-draw" />
       {lines
         .filter((l) => l.cancelable)
@@ -688,7 +702,7 @@ export default function Chart(props: Props) {
             }}
           >
             <span>{l.title}</span>
-            <button title="주문 취소" onClick={() => props.onLineCancel(l.id)}>×</button>
+            <button title="주문 취소" onClick={() => props.onLineCancel(l.id)}><X size={12} /></button>
           </div>
         ))}
       {textInput && (

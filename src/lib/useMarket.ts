@@ -70,8 +70,8 @@ export type Funding = { instId: string; rate: number };
 
 /** 급등·급락(24h)과 음수 펀딩비 랭킹. 30초/60초마다 갱신합니다. */
 export function useMarketStats() {
-  const [movers, setMovers] = useState<Mover[]>([]);
-  const [fundings, setFundings] = useState<Funding[]>([]);
+  const [movers, setMovers] = useState<Mover[] | null>(null); // null = 불러오는 중
+  const [fundings, setFundings] = useState<Funding[] | null>(null);
 
   useEffect(() => {
     const load = () =>
@@ -103,11 +103,11 @@ export function useMarketStats() {
     return () => clearInterval(t);
   }, []);
 
-  const byChange = [...movers].sort((a, b) => b.change - a.change);
+  const byChange = [...(movers ?? [])].sort((a, b) => b.change - a.change);
   return {
-    gainers: byChange.slice(0, 10),
-    losers: byChange.slice(-10).reverse(),
-    negFunding: fundings.filter((f) => f.rate < 0).sort((a, b) => a.rate - b.rate).slice(0, 10),
+    gainers: movers && byChange.slice(0, 10),
+    losers: movers && byChange.slice(-10).reverse(),
+    negFunding: fundings && fundings.filter((f) => f.rate < 0).sort((a, b) => a.rate - b.rate).slice(0, 10),
   };
 }
 
@@ -145,9 +145,11 @@ export async function fetchRatios(instId: string, period: string, limit: number)
 
 export type EconEvent = { title: string; country: string; ts: number; impact: "High" | "Medium" | "Low" | "Holiday"; forecast: string; previous: string };
 
+const NO_EVENTS: EconEvent[] = [];
+
 /** ForexFactory 이번 주 경제 일정(30분마다 갱신) */
 export function useCalendar() {
-  const [events, setEvents] = useState<EconEvent[]>([]);
+  const [events, setEvents] = useState<EconEvent[] | null>(null); // null = 아직 한 번도 못 받음
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const load = () =>
@@ -178,5 +180,5 @@ export function useCalendar() {
     load();
     return () => clearTimeout(timer);
   }, []);
-  return { events, error };
+  return { events: events ?? NO_EVENTS, loading: events === null && !error, error };
 }

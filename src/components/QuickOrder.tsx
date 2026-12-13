@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { X } from "lucide-react";
 
 /** Shift+클릭 빠른 주문 창 */
 export function QuickOrder(props: {
@@ -19,7 +20,7 @@ export function QuickOrder(props: {
     <div className="quick" data-ui style={{ left: Math.max(4, props.x - 110), top: props.y + 10 }}>
       <div className="row between">
         <b>빠른 주문</b>
-        <button onClick={props.onClose}>×</button>
+        <button onClick={props.onClose}><X size={14} /></button>
       </div>
       <div className="row between small">
         <span className="muted">가격</span>

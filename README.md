@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quant Trade
 
-## Getting Started
+OKX API로 동작하는 개인용 선물(USDT 무기한) 트레이딩 터미널입니다. 내 PC에서만 실행합니다.
 
-First, run the development server:
+## 시작하기
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. OKX에서 API 키를 발급합니다.
+   - 데모: OKX 앱/웹 → 거래 → **데모 트레이딩** → 개인 센터 → 데모 트레이딩 API
+   - 권한은 **읽기 + 거래**만 주세요. **출금 권한은 주지 마세요.**
+2. `.env.local`에 키를 넣습니다(`.env.local.example` 참고).
+3. 실행합니다.
+   ```bash
+   npm install
+   npm run dev   # http://127.0.0.1:3000
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+실거래로 바꾸려면 `NEXT_PUBLIC_OKX_DEMO=0`으로 바꾸고 실계정 키를 넣은 뒤 서버를 다시 시작하세요.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 두 가지 모드
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| | 내 PC (`NEXT_PUBLIC_TRADING=1`) | 배포(Vercel, 값 없음) |
+|---|---|---|
+| 차트·시세·고래·일정·분석 | ✅ | ✅ |
+| 주문·포지션·잔고 | ✅ | ❌ (서버 프록시가 공개 시세 GET만 허용) |
+| 자동매매 | ✅ | ❌ (엔진 시작 안 함, `/api/bot` 404) |
 
-## Learn More
+Vercel에는 **OKX 키와 `NEXT_PUBLIC_TRADING`을 넣지 마세요.** 공개 시세만 쓰므로 키가 필요 없습니다.
+`NEXT_PUBLIC_*` 값은 빌드할 때 박히므로, 바꾼 뒤에는 다시 빌드해야 합니다.
 
-To learn more about Next.js, take a look at the following resources:
+## 기능
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **주문**: OPEN/CLOSE 탭, 지정가·시장가·스케일오더(가격 범위 %, 그리드 수, 가격·수량 분배, 미리보기), 수량 % 슬라이더(OPEN 최대 75%, CLOSE 포지션 대비), TP/SL(% ↔ 가격), 현재가 자동 따라가기, 교차/격리, 레버리지
+- **차트 주문**: Shift+클릭 → 그 가격의 빠른 주문 창, 미체결 주문선 드래그로 가격 정정, × 로 취소, 지정가·TP/SL 선 드래그
+- **주문 전 확인**: 주문 패널 ⚙에서 켜고 끔(기본 켜짐)
+- **데이터**: 고래 체결(OKX 현재 종목, 기준 금액 설정), 고래 청산(OKX USDT 무기한 전체/현재 종목), 펀딩비와 다음 정산 카운트다운, 급등·급락·음수 펀딩비 랭킹
+- **차트**: 1/2H/2V/3/4 분할(셀마다 종목·분봉), 보조지표 12종(MA, EMA, BB, SAR, 일목, VWAP, MACD, RSI, KDJ, DMI, Stochastic, Stoch RSI), 청산 막대
+- **드로잉**: 추세선(L), 수평선(H), 피보나치(F), XABCD(X), BOS, 브러시(B), 텍스트(T), 사각형(R), 포지션(P), 화살표(A), 선택(V), 자석(M), 연속 그리기, 숨기기. 선택 후 Delete로 삭제, Esc로 취소. 종목별로 브라우저에 저장
+- **사이드바**(왼쪽 레일에서 전환, 접기 가능): 고래 체결·청산 / 경제 일정(한국어) / 탑 트레이더 롱/숏 비율 / 급등·급락·펀딩 / 기술적 분석(오실레이터 11종 + 이동평균 15종 종합 게이지)
+- **종목 검색**: 어디서나 `/` 또는 `⌘K`
+- **경제 일정**(ForexFactory 이번 주 피드): 헤더에 다음 일정까지 남은 시간, 눌러서 목록과 중요도·통화 필터, 차트에 세로선. 피드가 자주 호출하면 막혀서 30분 캐시하고 `.cache/calendar.json`에 저장합니다
+- 포지션 / 주문 / 내역(7일) / 잔고
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+테스트: `npm test` (주문 계산, 지표, 드로잉 좌표)
 
-## Deploy on Vercel
+## 구조
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| 파일 | 역할 |
+|---|---|
+| `src/lib/okx-server.ts` | 서버에서 OKX REST 요청에 서명. 키는 브라우저로 나가지 않음 |
+| `src/app/api/okx/route.ts` | 화이트리스트 프록시. 출금 등 허용 목록에 없는 엔드포인트는 차단 |
+| `src/lib/okx-ws.ts` | 공개 WebSocket(재연결, ping, 구독 관리) |
+| `src/lib/useAccount.ts` | 포지션/미체결/잔고 폴링 |
+| `src/lib/orders.ts` | 주문 본문, 스케일 그리드, TP/SL 계산(순수 함수) |
+| `src/lib/indicators.ts`, `src/lib/drawings.ts` | 보조지표 계산, 드로잉 렌더링·판정 |
+| `src/lib/useMarket.ts` | 청산, 랭킹, 펀딩비, 롱/숏 비율, 경제 일정 |
+| `src/app/api/calendar/route.ts` | 경제 일정 피드 중계(캐시·재시도 제한) |
+| `src/components/*` | 차트, 사이드바 패널, 종목 검색, 주문 패널, 계정 패널 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 보안 메모
+
+- 서버는 `127.0.0.1`에만 바인딩됩니다(같은 네트워크의 다른 기기에서 접근 불가).
+- `/api/okx`는 `x-local-app` 헤더를 요구합니다. 그래서 다른 웹사이트가 내 로컬 서버로 주문 요청을 보내도 브라우저 CORS에서 차단됩니다.
+- 인증이 없으므로 **주문 모드(`NEXT_PUBLIC_TRADING=1`)로는 절대 인터넷에 배포하지 마세요.** 접속한 누구나 내 계정으로 주문할 수 있습니다. 배포는 보기 전용으로만 합니다.

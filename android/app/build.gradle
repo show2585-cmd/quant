@@ -1,0 +1,22 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "app.quant.view"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "app.quant.view"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+        // 웹뷰로 띄울 주소
+        buildConfigField "String", "HOME_URL", '"https://quant-rose.vercel.app/"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}

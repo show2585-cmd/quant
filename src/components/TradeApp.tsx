@@ -6,7 +6,7 @@ import AccountPanel from "@/components/AccountPanel";
 import WhalePanel from "@/components/WhalePanel";
 import MarketHeader from "@/components/MarketHeader";
 import { AlertMenu, DrawingToolbar, IndicatorMenu } from "@/components/ChartTools";
-import { useLineAlerts, type LineAlertConfig } from "@/lib/useLineAlerts";
+import { DEFAULT_LINE_ALERT, useLineAlerts, type LineAlertConfig } from "@/lib/useLineAlerts";
 import { QuickOrder } from "@/components/QuickOrder";
 import { ConfirmProvider, useConfirm } from "@/components/Confirm";
 import { okx, type Instrument } from "@/lib/api";
@@ -60,7 +60,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
   const [showLiq, setShowLiq] = useLocal("showLiq", false);
   const [showCal, setShowCal] = useLocal("showCal", true);
   const [aiDraw, setAiDraw] = useLocal("aiDraw", false);
-  const [lineAlert, setLineAlert] = useLocal<LineAlertConfig>("lineAlert", { on: false, frame: "1H" });
+  const [lineAlert, setLineAlert] = useLocal<LineAlertConfig>("lineAlert", DEFAULT_LINE_ALERT);
   const [calFilter, setCalFilter] = useLocal<CalFilter>("calFilter", DEFAULT_CAL_FILTER);
   const mobile = useMobile();
   // 모바일에선 바텀시트가 차트를 가리므로 처음엔 닫아 둡니다.

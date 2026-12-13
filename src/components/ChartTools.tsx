@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { TOOLS, type Tool } from "@/lib/drawings";
 import { INDICATORS, defaultParams, type ActiveIndicator } from "@/lib/indicators";
-import { ALERT_FRAMES, notifySupported, requestNotifyPermission, type LineAlertConfig } from "@/lib/useLineAlerts";
+import { ALERT_FRAMES, notifySupported, requestNotifyPermission, type AlertFrame, type LineAlertConfig } from "@/lib/useLineAlerts";
 import { Activity, Bell, BellRing, Brush, ChevronsUpDown, Eye, EyeOff, InfinityIcon, Magnet, Minus, MousePointer2, MoveUpRight, Slash, Square, Trash2, Type, X } from "lucide-react";
 
 const I = 16;
@@ -141,6 +141,13 @@ export function AlertMenu({ cfg, setCfg }: { cfg: LineAlertConfig; setCfg: (fn: 
     if (!cfg.on) requestNotifyPermission(); // 버튼을 누른 순간에만 권한을 물을 수 있음
     setCfg((c) => ({ ...c, on: !c.on }));
   };
+  // 분봉은 여러 개 고를 수 있고, 최소 하나는 남김
+  const toggleFrame = (f: AlertFrame) =>
+    setCfg((c) => {
+      const has = c.frames.includes(f);
+      if (has && c.frames.length === 1) return c;
+      return { ...c, frames: has ? c.frames.filter((x) => x !== f) : ALERT_FRAMES.filter((x) => x === f || c.frames.includes(x)) };
+    });
   return (
     <div className="pop-wrap">
       <button className={cfg.on ? "on" : ""} title="BTC AI 작도 선 터치 알림" onClick={() => setOpen((v) => !v)}>
@@ -151,15 +158,15 @@ export function AlertMenu({ cfg, setCfg }: { cfg: LineAlertConfig; setCfg: (fn: 
           <div className="pop-back" onClick={() => setOpen(false)} />
           <div className="popover right alert-menu">
             <b>선 터치 알림</b>
-            <div className="muted small">BTC 차트에 AI 작도가 그리는 추세선·채널·지지·저항선에 가격이 닿으면 알립니다. 같은 선은 30분에 한 번.</div>
+            <div className="muted small">BTC 차트에 AI 작도가 그리는 추세선·채널·지지·저항선에 가격이 닿으면 알립니다. 고른 분봉의 선을 모두 감시하고, 같은 선은 30분에 한 번.</div>
             <label className="check">
               <input type="checkbox" checked={cfg.on} onChange={toggle} /> 알림 켜기
             </label>
             <div className="row">
-              <span className="muted small">기준 분봉</span>
+              <span className="muted small">감시 분봉</span>
               <div className="seg small-seg">
                 {ALERT_FRAMES.map((f) => (
-                  <button key={f} className={cfg.frame === f ? "on" : ""} onClick={() => setCfg((c) => ({ ...c, frame: f }))}>{f}</button>
+                  <button key={f} className={cfg.frames.includes(f) ? "on" : ""} onClick={() => toggleFrame(f)}>{f}</button>
                 ))}
               </div>
             </div>

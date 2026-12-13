@@ -1,5 +1,6 @@
 import { okxRequest } from "@/lib/okx-server";
 import { TRADING } from "@/lib/mode";
+import { fromLocalApp } from "@/lib/local-guard";
 
 const PUBLIC = ["/api/v5/market/", "/api/v5/public/", "/api/v5/rubik/"];
 
@@ -34,8 +35,8 @@ const ALLOWED: Record<string, Set<string>> = {
 };
 
 export async function POST(req: Request) {
-  // 커스텀 헤더를 요구하면 다른 사이트에서 보낸 요청은 CORS preflight에서 막힙니다.
-  if (req.headers.get("x-local-app") !== "1") {
+  // 다른 사이트·DNS 리바인딩 차단(local-guard.ts). 주문 모드(내 PC)에선 Host도 확인
+  if (!fromLocalApp(req, TRADING)) {
     return Response.json({ code: "-1", msg: "forbidden" }, { status: 403 });
   }
   const { method, path, body } = await req.json();

@@ -1,10 +1,11 @@
 import { connection } from "next/server";
 import { TRADING } from "@/lib/mode";
+import { fromLocalApp } from "@/lib/local-guard";
 import { accountLever, getBot, historyBars, instSpec } from "@/lib/server/bot";
 import { backtest, DEFAULT_BOT_CONFIG, validateConfig, type BotConfig } from "@/lib/bot-logic";
 
-// /api/okx와 같은 이유로 커스텀 헤더를 요구합니다(다른 사이트에서 호출 차단).
-const local = (req: Request) => req.headers.get("x-local-app") === "1";
+// 다른 사이트·DNS 리바인딩 차단(local-guard.ts). 자동매매는 주문 모드에서만 있으므로 Host도 항상 확인
+const local = (req: Request) => fromLocalApp(req, true);
 const deny = () => Response.json({ error: "forbidden" }, { status: 403 });
 // 보기 전용 모드(배포)에서는 자동매매 API가 없는 것처럼 404
 const off = () => new Response(null, { status: 404 });

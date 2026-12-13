@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Chart, { TZ, type ChartLine } from "@/components/Chart";
 import OrderPanel, { DEFAULT_DRAFT, effectivePrice, type Draft } from "@/components/OrderPanel";
 import AccountPanel from "@/components/AccountPanel";
@@ -58,7 +58,9 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
   const [showCal, setShowCal] = useLocal("showCal", true);
   const [aiDraw, setAiDraw] = useLocal("aiDraw", false);
   const [calFilter, setCalFilter] = useLocal<CalFilter>("calFilter", DEFAULT_CAL_FILTER);
-  const [side, setSide] = useLocal<SideTab | null>("side", "whale");
+  const mobile = useMobile();
+  // 모바일에선 바텀시트가 차트를 가리므로 처음엔 닫아 둡니다.
+  const [side, setSide] = useLocal<SideTab | null>("side", isMobile() ? null : "whale");
   const [recent, setRecent] = useLocal<string[]>("recentInst", []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -134,6 +136,22 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // 모바일: 바텀시트·종목 검색이 열려 있으면 뒤로가기(안드로이드 back 버튼)로 닫습니다.
+  const overlay = searchOpen || (mobile && side !== null);
+  useEffect(() => {
+    if (!overlay) return;
+    history.pushState({ overlay: true }, "");
+    const onPop = () => {
+      setSide(null);
+      setSearchOpen(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (history.state?.overlay) history.back(); // 버튼으로 닫았으면 넣어 둔 기록을 치움
+    };
+  }, [overlay, setSide]);
 
   const fail = (e: unknown) => setNotice({ ok: false, text: (e as Error).message });
 
@@ -280,11 +298,12 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
         ))}
       </nav>
 
+      {side && mobile && <div className="sheet-back" onClick={() => setSide(null)} />}
       {side && (
         <aside className="side panel">
           <div className="side-head">
             <span>{SIDE_TABS.find((t) => t.id === side)?.label}</span>
-            <button className="ghost" title="접기" onClick={() => setSide(null)}>«</button>
+            <button className="ghost" title="접기" onClick={() => setSide(null)}>{mobile ? "✕" : "«"}</button>
           </div>
           {side === "whale" && <WhalePanel instId={instId} inst={inst} liqs={liqs} settings={settings} setSettings={setSettings} onSelect={selectInst} />}
           {side === "calendar" && <CalendarPanel events={cal.events} error={cal.error} filter={calFilter} setFilter={setCalFilter} now={now} />}
@@ -399,6 +418,20 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
 }
 
 const EMPTY_DRAWINGS: Drawing[] = [];
+
+const MOBILE_QUERY = "(max-width: 900px)"; // globals.css의 모바일 구간과 같게
+const isMobile = () => typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches;
+function useMobile() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(MOBILE_QUERY);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    isMobile,
+    () => false,
+  );
+}
 
 type SideTab = "whale" | "calendar" | "top" | "market" | "tech" | "bot";
 const SIDE_TABS: { id: SideTab; icon: string; short: string; label: string }[] = [

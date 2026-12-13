@@ -41,7 +41,7 @@ export default function MarketHeader(props: {
       ) : (
         <div className="h-price muted">…</div>
       )}
-      <div className="h-sep" />
+      <div className="h-sep h-break" />
       {ticker && (
         <>
           {stat("24h 고가", ticker.high24h)}

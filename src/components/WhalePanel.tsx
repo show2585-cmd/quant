@@ -7,7 +7,7 @@ import type { LiqEvent } from "@/components/Chart";
 type Settings = { whaleMin: number; liqMin: number; liqScope: "inst" | "all" };
 type Whale = { id: string; px: number; usd: number; side: "buy" | "sell"; ts: number };
 
-const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`);
+const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`);
 const ago = (ts: number, now: number) => {
   const s = Math.max(0, Math.floor((now - ts) / 1000));
   return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`;

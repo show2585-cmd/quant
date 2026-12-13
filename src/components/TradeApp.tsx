@@ -21,10 +21,11 @@ import { SymbolSearch } from "@/components/SymbolSearch";
 import { titleKo } from "@/lib/econ-ko";
 import { Bot, CalendarDays, ChevronDown, ChevronsLeft, Fish, Gauge, Scale, Sparkles, TrendingUpDown, X, type LucideIcon } from "lucide-react";
 import { Loading } from "@/components/Loading";
+import { LogoMark } from "@/components/LogoMark";
 import { useLocal } from "@/lib/useLocal";
 import { TRADING } from "@/lib/mode";
 import { coinToContracts, contractsToCoin, gridOrders, openOrder, tpslPrices, type MgnMode, type Side } from "@/lib/orders";
-import type { ActiveIndicator } from "@/lib/indicators";
+import { DEFAULT_INDICATORS, withDefaultIndicators, type ActiveIndicator } from "@/lib/indicators";
 import type { Drawing, Tool } from "@/lib/drawings";
 
 const BARS = ["1m", "3m", "5m", "15m", "30m", "1H", "4H", "1D", "1W", "1M"];
@@ -33,6 +34,17 @@ type Layout = keyof typeof LAYOUTS;
 type Cell = { instId: string; bar: string };
 type Ticker = { last: string; open24h: string; high24h: string; low24h: string; volCcy24h: string };
 const DEMO = process.env.NEXT_PUBLIC_OKX_DEMO === "1";
+
+// EMA 50·200 기본 적용(저장된 지표 목록에도 한 번만). 화면을 그리기 전에 저장소를 고쳐 둡니다.
+if (typeof window !== "undefined" && !localStorage.getItem("emaDefault")) {
+  try {
+    const saved = JSON.parse(localStorage.getItem("indicators") ?? "[]");
+    localStorage.setItem("indicators", JSON.stringify(withDefaultIndicators(Array.isArray(saved) ? saved : [])));
+  } catch {
+    localStorage.setItem("indicators", JSON.stringify(DEFAULT_INDICATORS));
+  }
+  localStorage.setItem("emaDefault", "1");
+}
 
 export default function TradeApp() {
   const [settings, setSettings] = useLocal("settings", { confirm: true, whaleMin: 100000, liqMin: 0, liqScope: "inst" as "inst" | "all" });
@@ -56,7 +68,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
     { instId: "SOL-USDT-SWAP", bar: "15m" },
   ]);
   const [activeCell, setActiveCell] = useLocal("activeCell", 0);
-  const [indicators, setIndicators] = useLocal<ActiveIndicator[]>("indicators", []);
+  const [indicators, setIndicators] = useLocal<ActiveIndicator[]>("indicators", DEFAULT_INDICATORS);
   const [showLiq, setShowLiq] = useLocal("showLiq", false);
   const [showCal, setShowCal] = useLocal("showCal", true);
   const [aiDraw, setAiDraw] = useLocal("aiDraw", false);
@@ -280,7 +292,7 @@ function Terminal({ settings, setSettings }: { settings: Settings; setSettings: 
         <SymbolSearch ids={Object.keys(instruments)} current={instId} recent={recent} onSelect={selectInst} onClose={() => setSearchOpen(false)} />
       )}
       <header>
-        <strong className="logo">Quant<span className="accent">Trade</span></strong>
+        <strong className="logo"><LogoMark />Quant<span className="accent">Trade</span></strong>
         {TRADING && DEMO && <span className="badge">DEMO</span>}
         {!TRADING && <span className="badge">보기 전용</span>}
         <button className="symbol" title="종목 검색 ( / 또는 ⌘K )" onClick={() => setSearchOpen(true)}>

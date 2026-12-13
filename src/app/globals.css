@@ -98,7 +98,7 @@ button:has(> svg) { display: inline-flex; align-items: center; justify-content: 
 
 /* ── 헤더 ───────────────────────────── */
 header { grid-area: head; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
-.logo { font-size: 15px; letter-spacing: -.01em; }
+.logo { font-size: 15px; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 7px; }
 .badge { background: rgba(240,185,11,.15); color: var(--accent); border: 1px solid rgba(240,185,11,.4); border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700; }
 header select.symbol { width: 170px; font-weight: 600; }
 .h-price { display: flex; align-items: center; gap: 8px; }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9" android:translateX="3">
+                <path android:name="ring" android:pathData="M58.6,67.2 A20,20 0 1,1 69.2,57.4" android:strokeColor="#EFE9DC" android:strokeWidth="8"
+                    android:fillColor="#00000000" android:trimPathEnd="0" />
+                <group android:name="candle" android:translateY="16">
+                    <path android:name="wick" android:pathData="M71,58 L71,84" android:strokeWidth="2.2" android:strokeLineCap="round"
+                        android:fillColor="#00000000" android:strokeAlpha="0">
+                        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="0" android:startY="56" android:endX="0" android:endY="86" android:startColor="#F3C566" android:endColor="#D98E2B" /></aapt:attr>
+                    </path>
+                    <path android:name="body" android:pathData="M68,64 h6 a2,2 0 0 1 2,2 v9 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-9 a2,2 0 0 1 2,-2z" android:fillAlpha="0">
+                        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="56" android:endX="0" android:endY="86" android:startColor="#F3C566" android:endColor="#D98E2B" /></aapt:attr>
+                    </path>
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="ring">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:duration="520" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+    <target android:name="candle">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="translateY" android:valueFrom="16" android:valueTo="0"
+                android:startOffset="380" android:duration="520" android:interpolator="@android:interpolator/overshoot" />
+        </aapt:attr>
+    </target>
+    <target android:name="wick">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                android:startOffset="380" android:duration="260" />
+        </aapt:attr>
+    </target>
+    <target android:name="body">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1"
+                android:startOffset="380" android:duration="260" />
+        </aapt:attr>
+    </target>
+</animated-vector>

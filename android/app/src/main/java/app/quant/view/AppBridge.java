@@ -12,21 +12,29 @@ import android.os.Build;
 import android.webkit.JavascriptInterface;
 
 /**
- * 웹 페이지에서 window.QuantAndroid로 부르는 알림 함수.
- * (웹뷰는 웹 알림 API를 지원하지 않아 안드로이드 알림으로 대신 띄웁니다.)
+ * 웹 페이지에서 window.QuantAndroid로 부르는 함수들.
+ * - notify: 웹뷰는 웹 알림 API를 지원하지 않아 안드로이드 알림으로 대신 띄웁니다.
+ * - ready: 첫 차트를 그렸다고 알려 주면 스플래시를 걷어 냅니다.
  */
-public class NotifyBridge {
+public class AppBridge {
     private static final String CHANNEL = "line_alerts";
     private final Activity activity;
+    private final Runnable onReady;
     private int nextId = 1;
 
-    NotifyBridge(Activity activity) {
+    AppBridge(Activity activity, Runnable onReady) {
         this.activity = activity;
+        this.onReady = onReady;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "선 터치 알림", NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription("AI 작도 선에 가격이 닿으면 알립니다");
             activity.getSystemService(NotificationManager.class).createNotificationChannel(ch);
         }
+    }
+
+    @JavascriptInterface
+    public void ready() {
+        activity.runOnUiThread(onReady);
     }
 
     @JavascriptInterface
@@ -50,7 +58,8 @@ public class NotifyBridge {
         Intent open = new Intent(activity, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(activity, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(activity, CHANNEL) : new Notification.Builder(activity);
-        Notification n = b.setSmallIcon(R.drawable.ic_launcher_fg)
+        Notification n = b.setSmallIcon(R.drawable.ic_notify)
+                .setColor(0xFFE8A33D)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)

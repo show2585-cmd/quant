@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Q 모노그램: 열린 링(Q) + 꼬리 자리의 캔들. 적응형 아이콘 안전 영역(지름 66dp)에 들어가도록 0.9배 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9" android:translateX="3">
+        <path android:pathData="M58.6,67.2 A20,20 0 1,1 69.2,57.4" android:strokeColor="#EFE9DC" android:strokeWidth="8" android:fillColor="#00000000" />
+        <path android:pathData="M71,58 L71,84" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000">
+            <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="0" android:startY="56" android:endX="0" android:endY="86" android:startColor="#F3C566" android:endColor="#D98E2B" /></aapt:attr>
+        </path>
+        <path android:pathData="M68,64 h6 a2,2 0 0 1 2,2 v9 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-9 a2,2 0 0 1 2,-2z">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="56" android:endX="0" android:endY="86" android:startColor="#F3C566" android:endColor="#D98E2B" /></aapt:attr>
+        </path>
+    </group>
+</vector>

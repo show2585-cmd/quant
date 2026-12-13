@@ -119,9 +119,19 @@ export const INDICATORS: IndicatorDef[] = [
     id: "ema",
     name: "지수 이동평균선 (EMA)",
     pane: "main",
-    params: [{ key: "n", label: "기간", value: 50 }],
-    outputs: [{ key: "ema", color: "#ab47bc" }],
-    compute: (b, p) => ({ ema: toPoints(b, ema(cols(b).c, p.n)) }),
+    // 두 줄(기본 50·200). 예전에 저장된 한 줄 설정(n)도 짧은 쪽으로 읽음
+    params: [
+      { key: "n1", label: "짧은", value: 50 },
+      { key: "n2", label: "긴", value: 200 },
+    ],
+    outputs: [
+      { key: "ema1", color: "#ab47bc" },
+      { key: "ema2", color: "#42a5f5" },
+    ],
+    compute: (b, p) => {
+      const c = cols(b).c;
+      return { ema1: toPoints(b, ema(c, p.n1 ?? p.n ?? 50)), ema2: toPoints(b, ema(c, p.n2 ?? 200)) };
+    },
   },
   {
     id: "bb",
@@ -399,3 +409,14 @@ export const INDICATORS: IndicatorDef[] = [
 
 export type ActiveIndicator = { id: string; params: Record<string, number> };
 export const defaultParams = (def: IndicatorDef) => Object.fromEntries(def.params.map((p) => [p.key, p.value]));
+
+/** 차트에 기본으로 켜 두는 지표: EMA 50·200 */
+export const DEFAULT_INDICATORS: ActiveIndicator[] = [{ id: "ema", params: { n1: 50, n2: 200 } }];
+
+/**
+ * 이미 지표 목록이 저장된 브라우저(앱)에도 EMA 50·200을 한 번 켜 줍니다.
+ * 다른 지표는 그대로 두고, 예전 한 줄짜리 EMA 설정은 새 설정으로 바꿉니다. 이후 사용자가 끄면 그대로 존중.
+ */
+export function withDefaultIndicators(saved: ActiveIndicator[]): ActiveIndicator[] {
+  return [...saved.filter((x) => x.id !== "ema"), ...DEFAULT_INDICATORS];
+}

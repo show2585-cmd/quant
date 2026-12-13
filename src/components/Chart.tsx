@@ -551,6 +551,8 @@ export default function Chart(props: Props) {
       queued.map(toBar).forEach(apply);
       recalcRef.current();
       setLoaded({ key });
+      // 안드로이드 앱이면 첫 차트를 그렸다고 알려 스플래시를 걷어 냄
+      (window as { QuantAndroid?: { ready?: () => void } }).QuantAndroid?.ready?.();
     })().catch((e) => {
       console.error("candles", e);
       if (alive) setLoaded({ key, error: (e as Error).message });
